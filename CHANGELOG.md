@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.6] - 2026-12-02
+
+### Improved
+- **Patch 12.1.7** Updated for the new game patch, so the addon loads without being flagged out of date.
+
 ## [1.4.5] - 2026-11-14
 
 ### Fixed
