@@ -1,4 +1,4 @@
-## Interface: 120100, 120105
+## Interface: 120100, 120105, 120107
 ## Title: Lucky's Loadouts
 ## IconTexture: Interface\AddOns\Luckys_Loadouts\media\icon
 ## Notes: Loadout assignments and content reminders.
