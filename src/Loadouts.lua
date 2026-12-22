@@ -264,8 +264,9 @@ function Loadouts:RequestSwitch(configID, source)
 
     if resultIs(result, "NoChangesNecessary") then
         pending.state = "noChange"
-        markSelected(specID, configID)
         emit("switchPending", S.SWITCH_NO_CHANGE, pending)
+        -- Core hooks this pointer, so the switch usually finishes in here.
+        markSelected(specID, configID)
     elseif resultIs(result, "LoadInProgress") then
         pending.state = "loading"
         emit("switchPending", S.SWITCH_PENDING, pending)
@@ -276,7 +277,9 @@ function Loadouts:RequestSwitch(configID, source)
         finishSwitch("switchFailed", S.SWITCH_RESULT_UNKNOWN)
         return false, S.SWITCH_RESULT_UNKNOWN
     end
-    if pending then handOffToTalentFrame(configID, pending.state) end
+    if pending or C_ClassTalents.GetLastSelectedSavedConfigID(specID) == configID then
+        handOffToTalentFrame(configID, pending and pending.state)
+    end
 
     startSwitchTimeout(nextToken)
     self:ObserveNativeState()

@@ -360,6 +360,22 @@ check(lastWrite and lastWrite.specID == 101 and lastWrite.configID == 2,
 selectedID = 2
 LuckyLoadouts.Loadouts:ObserveNativeState()
 check(LuckyLoadouts.Loadouts:GetPending() == nil, "the switch completes once the pointer moves")
+
+-- Two loadouts with the same talents need no cast. Core hooks Blizzard's
+-- pointer, so moving it finishes the switch before RequestSwitch is done.
+selectedID, frameSelection, frameCommitID = 1, nil, nil
+loadResult = Enum.LoadConfigResult.NoChangesNecessary
+local writePointer = C_ClassTalents.UpdateLastSelectedSavedConfigID
+C_ClassTalents.UpdateLastSelectedSavedConfigID = function(specID, configID)
+    writePointer(specID, configID)
+    selectedID = configID
+    LuckyLoadouts.Loadouts:HandleEvent("SELECTED_LOADOUT_CHANGED")
+end
+LuckyLoadouts.Loadouts:RequestSwitch(2, "test")
+check(LuckyLoadouts.Loadouts:GetPending() == nil and selectedID == 2, "a switch without changes is done at once")
+check(frameSelection and frameSelection.configID == 2,
+    "and still moves the talent frame's dropdown, which would save over the old loadout if left behind")
+C_ClassTalents.UpdateLastSelectedSavedConfigID = writePointer
 PlayerSpellsFrame, TalentFrameBaseMixin = nil, nil
 selectedID = 1
 
