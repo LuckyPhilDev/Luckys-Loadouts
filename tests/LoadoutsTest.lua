@@ -136,6 +136,7 @@ end
 function CreateFrame()
     local frame = { events = {} }
     function frame:RegisterEvent(event) self.events[event] = true end
+    function frame:RegisterUnitEvent(event) self.events[event] = true end
     function frame:SetScript(kind, fn) self[kind] = fn end
     frames[#frames + 1] = frame
     return frame
