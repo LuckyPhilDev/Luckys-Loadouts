@@ -1,5 +1,5 @@
 -- luacheck: globals LuckyLoadouts PlayerSpellsFrame TalentFrameBaseMixin Enum C_Timer C_ClassTalents C_Traits C_Map ExportUtil
--- luacheck: globals GetSpecialization GetSpecializationInfo InCombatLockdown IsInInstance GetInstanceInfo CreateFrame
+-- luacheck: globals C_SpecializationInfo InCombatLockdown IsInInstance GetInstanceInfo CreateFrame
 -- luacheck: globals LOADOUT_ERROR_BAD_STRING
 -- luacheck: globals C_RaidLocks EJ_GetInstanceForMap EJ_SelectInstance EJ_GetEncounterInfoByIndex EJ_GetCreatureInfo
 -- luacheck: globals GetServerExpansionLevel EJ_GetNumTiers EJ_GetCurrentTier EJ_SelectTier EJ_GetInstanceByIndex EJ_GetInstanceInfo
@@ -104,8 +104,10 @@ C_Traits = {
     end,
 }
 C_Map = { GetBestMapForUnit = function() return mapID end }
-function GetSpecialization() return 1 end
-function GetSpecializationInfo() return currentSpecID, currentSpecID == 101 and "First" or "Second" end
+C_SpecializationInfo = {
+    GetSpecialization = function() return 1 end,
+    GetSpecializationInfo = function() return currentSpecID, currentSpecID == 101 and "First" or "Second" end,
+}
 function InCombatLockdown() return inCombat end
 function IsInInstance() return inInstanceState, instanceTypeState end
 function GetInstanceInfo() return "Test Dungeon", "party", 1, "Normal", 5, false, false, 42 end

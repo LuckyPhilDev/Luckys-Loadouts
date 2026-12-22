@@ -21,9 +21,9 @@ local function emit(kind, message, data)
 end
 
 local function currentSpec()
-    local index = GetSpecialization()
+    local index = C_SpecializationInfo.GetSpecialization()
     if not index then return nil end
-    local specID, name = GetSpecializationInfo(index)
+    local specID, name = C_SpecializationInfo.GetSpecializationInfo(index)
     if not specID then return nil end
     return specID, name
 end
