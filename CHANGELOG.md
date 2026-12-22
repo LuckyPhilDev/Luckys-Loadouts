@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- **Group performance** Loadouts are no longer checked again when someone else in the group changes specialization.
 - **Blizzard's old functions** No longer relies on game functions Blizzard has retired, so your specialization's loadouts load for players who have the old-addon fallbacks switched off, and will keep working when Blizzard removes them.
 
 ## [1.4.6] - 2026-12-02
