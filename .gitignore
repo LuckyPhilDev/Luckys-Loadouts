@@ -2,5 +2,6 @@
 builds/
 .release/
 src/Libs/
-.claude/worktrees/
+AGENTS.md
+.claude/
 .codex/worktrees/
