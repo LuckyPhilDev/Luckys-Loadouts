@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.4.7] - 2026-12-27
 
 ### Fixed
 - Blizzard's Talents window now follows when you switch to a loadout with the same talents as the one you have. It used to keep the old loadout selected, so applying changes there saved over the wrong one.
