@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Blizzard's Talents window now follows when you switch to a loadout with the same talents as the one you have. It used to keep the old loadout selected, so applying changes there saved over the wrong one.
+- Loadouts are no longer checked again when someone else in your group changes specialization.
+- Your specialization's loadouts now load with the game's fallbacks for outdated addons switched off.
+
 ## [1.4.6] - 2026-12-02
 
 ### Improved

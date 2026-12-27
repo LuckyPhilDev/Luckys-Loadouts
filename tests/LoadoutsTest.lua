@@ -1,5 +1,5 @@
 -- luacheck: globals LuckyLoadouts PlayerSpellsFrame TalentFrameBaseMixin Enum C_Timer C_ClassTalents C_Traits C_Map ExportUtil
--- luacheck: globals GetSpecialization GetSpecializationInfo InCombatLockdown IsInInstance GetInstanceInfo CreateFrame
+-- luacheck: globals C_SpecializationInfo InCombatLockdown IsInInstance GetInstanceInfo CreateFrame
 -- luacheck: globals LOADOUT_ERROR_BAD_STRING
 -- luacheck: globals C_RaidLocks EJ_GetInstanceForMap EJ_SelectInstance EJ_GetEncounterInfoByIndex EJ_GetCreatureInfo
 -- luacheck: globals GetServerExpansionLevel EJ_GetNumTiers EJ_GetCurrentTier EJ_SelectTier EJ_GetInstanceByIndex EJ_GetInstanceInfo
@@ -104,8 +104,10 @@ C_Traits = {
     end,
 }
 C_Map = { GetBestMapForUnit = function() return mapID end }
-function GetSpecialization() return 1 end
-function GetSpecializationInfo() return currentSpecID, currentSpecID == 101 and "First" or "Second" end
+C_SpecializationInfo = {
+    GetSpecialization = function() return 1 end,
+    GetSpecializationInfo = function() return currentSpecID, currentSpecID == 101 and "First" or "Second" end,
+}
 function InCombatLockdown() return inCombat end
 function IsInInstance() return inInstanceState, instanceTypeState end
 function GetInstanceInfo() return "Test Dungeon", "party", 1, "Normal", 5, false, false, 42 end
@@ -134,6 +136,7 @@ end
 function CreateFrame()
     local frame = { events = {} }
     function frame:RegisterEvent(event) self.events[event] = true end
+    function frame:RegisterUnitEvent(event) self.events[event] = true end
     function frame:SetScript(kind, fn) self[kind] = fn end
     frames[#frames + 1] = frame
     return frame
@@ -357,6 +360,22 @@ check(lastWrite and lastWrite.specID == 101 and lastWrite.configID == 2,
 selectedID = 2
 LuckyLoadouts.Loadouts:ObserveNativeState()
 check(LuckyLoadouts.Loadouts:GetPending() == nil, "the switch completes once the pointer moves")
+
+-- Two loadouts with the same talents need no cast. Core hooks Blizzard's
+-- pointer, so moving it finishes the switch before RequestSwitch is done.
+selectedID, frameSelection, frameCommitID = 1, nil, nil
+loadResult = Enum.LoadConfigResult.NoChangesNecessary
+local writePointer = C_ClassTalents.UpdateLastSelectedSavedConfigID
+C_ClassTalents.UpdateLastSelectedSavedConfigID = function(specID, configID)
+    writePointer(specID, configID)
+    selectedID = configID
+    LuckyLoadouts.Loadouts:HandleEvent("SELECTED_LOADOUT_CHANGED")
+end
+LuckyLoadouts.Loadouts:RequestSwitch(2, "test")
+check(LuckyLoadouts.Loadouts:GetPending() == nil and selectedID == 2, "a switch without changes is done at once")
+check(frameSelection and frameSelection.configID == 2,
+    "and still moves the talent frame's dropdown, which would save over the old loadout if left behind")
+C_ClassTalents.UpdateLastSelectedSavedConfigID = writePointer
 PlayerSpellsFrame, TalentFrameBaseMixin = nil, nil
 selectedID = 1
 

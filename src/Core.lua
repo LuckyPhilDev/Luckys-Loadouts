@@ -62,7 +62,7 @@ local function initialize()
         LuckyLoadouts.Settings:OpenSettings()
     end
 
-    frame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
+    frame:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
     frame:RegisterEvent("PLAYER_TALENT_UPDATE")
     frame:RegisterEvent("TRAIT_CONFIG_UPDATED")
     frame:RegisterEvent("TRAIT_CONFIG_LIST_UPDATED")

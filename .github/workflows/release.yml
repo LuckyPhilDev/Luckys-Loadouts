@@ -1,3 +1,4 @@
+# Generated from addon-tools/templates/release.yml. Edit it there, then run sync.py.
 name: Package & Publish
 
 on:
@@ -12,15 +13,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0   # the packager reads tag history to build the version
 
       - name: Update version in .toc file
         run: |
           VERSION=${GITHUB_REF#refs/tags/v}
           sed -i "s/^## Version:.*/## Version: $VERSION/" "src/Luckys_Loadouts.toc"
+          echo "Updated .toc version to $VERSION"
 
       - name: Package and upload
-        run: bash <(curl -s https://raw.githubusercontent.com/BigWigsMods/packager/master/release.sh)
+        run: |
+          bash <(curl -s https://raw.githubusercontent.com/BigWigsMods/packager/master/release.sh)
         env:
           CF_API_KEY: ${{ secrets.CURSEFORGE_TOKEN }}
           WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
@@ -47,7 +50,7 @@ jobs:
           VERSION=${GITHUB_REF#refs/tags/v}
           RUN_URL="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           PAYLOAD=$(jq -n \
-            --arg title "Lucky's Loadouts v$VERSION - release failed" \
+            --arg title "Lucky's Loadouts v$VERSION — release failed" \
             --arg url "$RUN_URL" \
             '{embeds:[{title:$title, url:$url, color:15158332}]}')
           curl -H "Content-Type: application/json" \
